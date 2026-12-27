@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { ClipLoader } from "react-spinners";
 import SectionLabel from "./SectionLabel";
-
-const uri = process.env.REACT_APP_BACKEND_URL;
+import api, { API_BASE_URL } from "../services/api";
 
 const Contact = () => {
   const {
@@ -15,30 +14,43 @@ const Contact = () => {
   } = useForm();
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const submissionInFlight = useRef(false);
 
   const onSubmit = async (data) => {
+    if (submissionInFlight.current) return;
+    submissionInFlight.current = true;
+    setSent(false);
+    setSubmitError("");
     setLoading(true);
 
     try {
-      const response = await fetch(`${uri}/submit-contact`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
+      await api.post("/submit-contact", data);
+      setSent(true);
+      reset();
+    } catch (error) {
+      const responseData = error.response?.data;
+      const serverMessage = Array.isArray(responseData?.errors)
+        ? responseData.errors.join(". ")
+        : responseData?.error || responseData?.message || responseData?.detail;
+      const requestUrl = API_BASE_URL
+        ? `${API_BASE_URL.replace(/\/$/, "")}/submit-contact`
+        : null;
+
+      console.error("Contact form POST failed", {
+        url: requestUrl,
+        status: error.response?.status || null,
+        message: serverMessage || error.message,
       });
 
-      if (response.ok) {
-        setSent(true);
-        reset();
-      } else {
-        setSent(false);
-        alert("There was an error submitting your form");
-      }
-    } catch (err) {
-      console.error("Error occurred", err);
-      alert("An error occurred. Please try again later");
+      setSubmitError(
+        serverMessage ||
+          (process.env.NODE_ENV === "development"
+            ? `Contact request failed${error.response ? ` (HTTP ${error.response.status})` : ""}: ${error.message}${requestUrl ? ` — ${requestUrl}` : ""}`
+            : "Unable to send your message. Check your connection and try again.")
+      );
     } finally {
+      submissionInFlight.current = false;
       setLoading(false);
     }
   };
@@ -87,7 +99,12 @@ const Contact = () => {
               <input
                 id="name"
                 type="text"
-                {...register("name", { required: "Name is required" })}
+                maxLength="50"
+                {...register("name", {
+                  required: "Name is required",
+                  minLength: { value: 3, message: "Name must be at least 3 characters" },
+                  maxLength: { value: 50, message: "Name cannot exceed 50 characters" },
+                })}
                 className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-violet"
               />
               {errors.name && (
@@ -102,7 +119,15 @@ const Contact = () => {
               <input
                 id="email"
                 type="email"
-                {...register("email", { required: "Email is required" })}
+                maxLength="254"
+                {...register("email", {
+                  required: "Email is required",
+                  maxLength: { value: 254, message: "Email address is too long" },
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Enter a valid email address",
+                  },
+                })}
                 className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-violet"
               />
               {errors.email && (
@@ -117,7 +142,12 @@ const Contact = () => {
               <textarea
                 id="message"
                 rows="5"
-                {...register("message", { required: "Message is required" })}
+                maxLength="500"
+                {...register("message", {
+                  required: "Message is required",
+                  minLength: { value: 4, message: "Message must be at least 4 characters" },
+                  maxLength: { value: 500, message: "Message cannot exceed 500 characters" },
+                })}
                 className="w-full resize-none rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-violet"
               />
               {errors.message && (
@@ -138,6 +168,11 @@ const Contact = () => {
                 <p className="text-sm text-ink">Your message has been sent successfully.</p>
                 <p className="mt-1 text-sm text-mute">I will contact you soon.</p>
               </div>
+            )}
+            {submitError && (
+              <p className="text-sm text-violet" role="alert">
+                {submitError}
+              </p>
             )}
           </div>
         </form>

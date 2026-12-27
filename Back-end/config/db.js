@@ -1,19 +1,17 @@
 const mongoose = require('mongoose');
-const dotenv = require('dotenv');
-dotenv.config();
-const uri = process.env.MONGO_URI;
 
 async function runDB() {
-  try {
-    await mongoose.connect(uri, {
-      ssl: true,
-      tls: true,
-      tlsInsecure: false,
-      dbName:"contacts",
-    });
-    console.log("connected to contact mongoDB")
-  } catch (err) {
-    console.log("Database error", err.message);
-    }
+  const uri = process.env.MONGO_URI;
+  if (!uri) {
+    throw new Error('MONGO_URI is required');
+  }
+
+  await mongoose.connect(uri, {
+    dbName: 'contacts',
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 10000,
+  });
+  console.log('Connected to MongoDB');
 }
+
 module.exports = runDB;

@@ -1,12 +1,16 @@
 const express = require('express');
 const Notification = require('../models/notificationModel');
+const requireAdmin = require('./authMiddleware');
 const router = express.Router();
+router.use(requireAdmin);
+
 router.get('/count', async (req, res) => {
   try {
     const unreadCount = await Notification.countDocuments({ status: 'unread' });
     res.status(200).json({ unreadCount });
   } catch (err) {
-    res.status(500).json({ err: "Error fetching unread count" });
+    console.error('Error fetching unread notifications:', err.name);
+    res.status(500).json({ error: "Unable to fetch unread notifications" });
   }
 });
 router.get('/', async (req, res) => {
@@ -19,7 +23,8 @@ router.get('/', async (req, res) => {
     }
     res.status(200).json(notification);
    } catch (error) {
-    res.status(500).json({ error: "Error fetching notifications",error });
+    console.error('Error fetching notifications:', error.name);
+    res.status(500).json({ error: "Unable to fetch notifications" });
   }
   
 });
@@ -28,9 +33,8 @@ router.patch('/messages/:id/read', async (req, res) => {
 
     const resultMessage = await Notification.findByIdAndUpdate(
       req.params.id,
-      { status: 'read' },
-      {readAt: new Date},
-      { new: true }
+      { status: 'read', readAt: new Date() },
+      { new: true, runValidators: true }
     );
     
     if (!resultMessage) {
@@ -50,7 +54,8 @@ router.get('/:id', async (req, res) => {
     }
     res.status(200).json(readNotificaiton);
   } catch (error) {
-    res.status(500).json({ error: "Error to read notification",error });
+    console.error('Error reading notification:', error.name);
+    res.status(500).json({ error: "Unable to read notification" });
   }
 }
 );

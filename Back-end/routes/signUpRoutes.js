@@ -1,57 +1,91 @@
 const express = require('express');
-const session = require('express-session');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const router = express.Router();
 const SignUpForm = require('../models/signupModles');
-const app = express();
-app.use(express.json());
-app.use(session({
-  secret: '123456',
-  resave: false,
-  saveUninitialized: false,
-  cookie: { secure: false, maxAge: 3600000 },
-}));
-router.post('/api/signup', async (req, res) => {
-  const { username, email, password } = req.body;
-  try {
-    const newSignUp = new SignUpForm({
-      username,
-      email,
-      password,
-    })
-    const signUpdata = await newSignUp.save();
-    console.log("Account created", signUpdata);
-    res.status(201).json({ message: 'Data sent successfully' });
-  } catch (err) {
-    console.log("Error creating account", err);
-    res.status(500).json({ message: 'Inernale server error' });
-  }
+const requireAdmin = require('./authMiddleware');
+
+router.post('/signup', (req, res) => {
+  return res.status(410).json({ error: 'Public registration is disabled' });
 });
-router.post('/api/signin', async (req, res) => {
-  const { email, password } = req.body;
+
+const safeAdminProfile = (admin) => ({
+  id: String(admin._id),
+  username: admin.username,
+  email: admin.email,
+  role: admin.role,
+});
+
+router.post('/auth/login', async (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    email.length > 254 ||
+    !password ||
+    Buffer.byteLength(password, 'utf8') > 72
+  ) {
+    return res.status(400).json({ error: 'A valid email and password are required' });
+  }
+
+  const secret = process.env.SECRET_KEY;
+  if (!secret) {
+    return res.status(503).json({ error: 'Authentication is not configured' });
+  }
+
   try {
-    const user = await SignUpForm.findOne({ email });
-    // console.log(user);
-    if (!user) {
-      return res.status(404).json({ error: `User not found with ${email} email` });
+    const administratorCount = await SignUpForm.countDocuments({ role: 'admin' });
+    if (administratorCount !== 1) {
+      console.error('Administrator sign-in blocked: expected exactly one administrator account');
+      return res.status(503).json({ error: 'Administrator account is not configured' });
     }
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+
+    const admin = await SignUpForm.findOne({ email, role: 'admin' })
+      .select('+password +authVersion');
+    if (!admin || !(await bcrypt.compare(password, admin.password))) {
+      return res.status(401).json({ error: 'Invalid email or password' });
     }
+
     const token = jwt.sign(
-      { userId: user._id, email: user.email },
-      `${process.env.SECRET_KEY}`,
-      { expiresIn: '1h' }
+      {
+        userId: String(admin._id),
+        authVersion: admin.authVersion || 0,
+      },
+      secret,
+      { expiresIn: '1h', algorithm: 'HS256' }
     );
-    res.status(200).json({ message: 'signin successful', token });
-
+    return res.status(200).json({
+      message: 'Login successful',
+      token,
+      expiresIn: 3600,
+      admin: safeAdminProfile(admin),
+    });
   } catch (error) {
-    console.log('Singin error', error);
-    res.status(500).json({ error: 'internal server error' });
+    console.error('Administrator login failed:', error.name);
+    return res.status(500).json({ error: 'Unable to log in right now' });
   }
 });
 
+router.get('/auth/me', requireAdmin, (req, res) => {
+  return res.status(200).json({ admin: safeAdminProfile(req.admin) });
+});
+
+router.post('/auth/logout', requireAdmin, async (req, res) => {
+  try {
+    const admin = await SignUpForm.findByIdAndUpdate(
+      req.admin._id,
+      { $inc: { authVersion: 1 } },
+      { new: true, runValidators: true }
+    ).select('+authVersion');
+    if (!admin) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    return res.status(200).json({ message: 'Logged out successfully' });
+  } catch (error) {
+    console.error('Administrator logout failed:', error.name);
+    return res.status(500).json({ error: 'Unable to log out right now' });
+  }
+});
 
 module.exports = router;

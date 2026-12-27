@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
-const uri=process.env.REACT_APP_BACKEND_URL;
+import api from "../../services/api";
+
 const FetchBlogs = () => {
   const [posts, setPosts] = useState([]);
   const [likes, setLikes] = useState({});
   const fetchBlogsPost = async () => {
     try {
-      const response = await axios.get(`${uri}/admin/blogs/data`);
+      const response = await api.get('/admin/blogs/data');
       // console.log(response.data);
       // response.data.map((obj) => {
       //   // console.log(obj.image.url)
@@ -19,7 +19,7 @@ const FetchBlogs = () => {
       // console.log(initialLikes);
       setLikes(initialLikes);
     } catch (error) {
-      console.log("Error when fetching blogs",error);
+      console.error("Error when fetching blogs:", error.message);
     }
   }
   const handleEdit = (postId) => {
@@ -27,11 +27,11 @@ const FetchBlogs = () => {
   }
   const handleDelete = async (postId) => {
     try {
-      await axios.delete(`${uri}/admin/blogs/${postId}`);
+      await api.delete(`/admin/blogs/${postId}`);
       setPosts(posts.filter(post => post._id !== postId));
       
     }catch(error){
-      console.error("Error deleting the post:", error);
+      console.error("Error deleting the post:", error.message);
     }
   }
   useEffect(() => {
@@ -52,12 +52,6 @@ const FetchBlogs = () => {
         >
           <h2 className="text-2xl font-semibold text-gray-800">{post.title}</h2>
           <p className="text-gray-700 leading-realxed">{post.content}</p>
-         {/* <p>{post.image?.url && (
-            <img src={`http://localhost:5000/${post.image.url}`}
-              alt="blog image"
-              className="w-64 max-h-60 object-cover rounded-lg transition-transform duraition-300 "
-            />
-         )}</p>  */}
           <div className="flex items-center space-x-4 mt-4">
             <button onClick={() => handleLike(post._id)}
               className="flex items-center bg-white-500 text-gray-600  hover:text-blue-600 ">

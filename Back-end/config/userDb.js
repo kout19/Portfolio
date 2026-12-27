@@ -1,18 +1,17 @@
 const mongoose = require('mongoose');
-// const { MongoClient, ServerApiVersion } = require('mongodb');
-const uri = "mongodb+srv://kefyalew:kefie123@portfolio.ks4kt.mongodb.net/?retryWrites=true&w=majority&appName=Portfolio";
 
 async function UserDB() {
-  try {
-    await mongoose.connect(uri, {
-      ssl: true,
-      tls: true,
-      tlsInsecure: false,
-      dbName:"userDB",
-    });
-    console.log("connected to user mongoDB")
-  } catch (err) {
-    console.log("Database error", err.message);
-    }
+  const uri = process.env.MONGO_URI;
+  if (!uri) {
+    throw new Error('MONGO_URI is required');
+  }
+
+  await mongoose.connect(uri, {
+    dbName: 'userDB',
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 10000,
+  });
+  console.log('Connected to user MongoDB');
 }
+
 module.exports = UserDB;

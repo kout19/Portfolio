@@ -22,8 +22,8 @@ const ContactSchema = mongoose.Schema({
   message: {
     type: String,
     required: [true, "Message is required"],
-    minlength: [4, "Message must be at least 10 characters"],
-    maxlength: [500, "Message cannot exceed 500 charcters"],
+    minlength: [4, "Message must be at least 4 characters"],
+    maxlength: [500, "Message cannot exceed 500 characters"],
     trim: true,
   },
   submitedAt: {

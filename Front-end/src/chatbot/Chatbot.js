@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 
+const CHATBOT_URL = (
+  process.env.REACT_APP_CHATBOT_URL || "https://portfolio-2-3tot.onrender.com"
+).replace(/\/$/, "");
+const CHAT_ENDPOINT = `${CHATBOT_URL}/chat`;
+const CHAT_TIMEOUT_MS = 35_000;
+
 const ChatBot = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -12,6 +18,7 @@ const ChatBot = () => {
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef(null);
+  const requestInFlight = useRef(false);
 
   // Auto-scroll to bottom of chat
   useEffect(() => {
@@ -19,26 +26,75 @@ const ChatBot = () => {
   }, [messages, isTyping]);
 
   const handleSend = async () => {
-    if (!input.trim()) return;
+    const message = input.trim();
+    if (!message || requestInFlight.current) return;
 
-    const userMsg = { role: "user", text: input };
+    requestInFlight.current = true;
+    const previousTurns = messages.slice(1).map((item) => ({
+      role: item.role === "bot" ? "assistant" : "user",
+      content: item.text,
+    }));
+    if (previousTurns[previousTurns.length - 1]?.role === "user") {
+      previousTurns.pop();
+    }
+
+    const userMsg = { role: "user", text: message };
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setIsTyping(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(
+      () => controller.abort(),
+      CHAT_TIMEOUT_MS
+    );
+
     try {
-      // Logic for FastAPI Fetch will go here later
-      const response = await fetch(
-        `https://portfolio-2-3tot.onrender.com/chat?user_message=${encodeURIComponent(input)}`,
-      );
-      const data = await response.json();
+      const response = await fetch(CHAT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message,
+          history: previousTurns.slice(-10).filter((turn, index) =>
+            index !== 0 || turn.role === "user"
+          ),
+        }),
+        signal: controller.signal,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(
+          response.status === 405
+            ? "The assistant service is outdated. It must be redeployed with POST /chat support."
+            : data.detail ||
+                `The assistant is temporarily unavailable (HTTP ${response.status}).`
+        );
+        error.status = response.status;
+        throw error;
+      }
+      if (typeof data.reply !== "string" || !data.reply.trim()) {
+        throw new Error("The assistant returned an empty reply. Please try again.");
+      }
       setMessages((prev) => [...prev, { role: "bot", text: data.reply }]);
     } catch (error) {
+      console.error("Chatbot POST failed", {
+        url: CHAT_ENDPOINT,
+        status: error.status || null,
+        message: error.message,
+      });
+      const message = controller.signal.aborted
+        ? "The assistant is taking longer than expected. Please try again."
+        : error.message === "Failed to fetch"
+          ? "I could not connect to the assistant. Please try again shortly."
+          : error.message ||
+            "I could not connect to the assistant. Please try again shortly.";
       setMessages((prev) => [
         ...prev,
-        { role: "bot", text: "Sorry, my brain is offline. Try again later!" },
+        { role: "bot", text: message },
       ]);
     } finally {
+      window.clearTimeout(timeoutId);
+      requestInFlight.current = false;
       setIsTyping(false);
     }
   };
@@ -102,13 +158,17 @@ const ChatBot = () => {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              onKeyDown={(e) => e.key === "Enter" && !isTyping && handleSend()}
+              disabled={isTyping}
+              maxLength={2000}
               placeholder="Ask me something..."
               className="flex-1 bg-paper text-ink border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-violet outline-none"
             />
             <button
               onClick={handleSend}
-              className="bg-ink text-white p-2 rounded-lg hover:bg-black transition-colors"
+              disabled={isTyping || !input.trim()}
+              aria-label="Send message"
+              className="bg-ink text-white p-2 rounded-lg hover:bg-black transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send size={18} />
             </button>

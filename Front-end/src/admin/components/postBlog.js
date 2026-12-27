@@ -1,8 +1,8 @@
 import  {useState } from "react";
 import { useForm } from 'react-hook-form';
-import axios from "axios";
 import ReactQuill from 'react-quill';
-const uri=process.env.REACT_APP_BACKEND_URL;
+import api from "../../services/api";
+
 const PostBlog = () => {
   const { register, handleSubmit,setValue, trigger } = useForm();
   const [content, setContenet] = useState('');
@@ -50,11 +50,7 @@ const PostBlog = () => {
       return;
     }
     try {
-      const response = await axios.post(`${uri}/admin/blogs`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const response = await api.post('/admin/blogs', formData);
       if (response.data) {
         console.log(response.data);
         alert('Blog posted')

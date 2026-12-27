@@ -23,21 +23,37 @@ const signUpSchema = mongoose.Schema({
   password: {
     type: String,
     required:[true, 'Password is required'],
-    minlength: [6, 'Password length must be at least 6 characters long'],
-    maxlength: [15, 'Password cannot exceed 15 characters'],
+    minlength: [12, 'Password length must be at least 12 characters long'],
+    maxlength: [72, 'Password cannot exceed 72 characters'],
+    select: false,
   },
   role: {
     type: String,
+    enum: ['user', 'admin'],
     default:'user',
+  },
+  authVersion: {
+    type: Number,
+    default: 0,
+    min: 0,
+    select: false,
   },
   submitedAt: {
     type: Date,
     default:Date.now,
   }
 })
+signUpSchema.index(
+  { role: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { role: 'admin' },
+    name: 'one_administrator_account',
+  }
+);
 signUpSchema.pre('save', async function () {
   if (this.isModified('password')) {
-    this.password = await bcrypt.hash(this.password, 10);
+    this.password = await bcrypt.hash(this.password, 12);
   }
 })
 const SignUpForm = mongoose.model("SignUpFrom", signUpSchema);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from 'axios';
-const uri=process.env.REACT_APP_BACKEND_URL;
+import api, { logoutAdmin } from "../../services/api";
+
 const DashboardHeader = () => {
   const navigate = useNavigate();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -13,82 +13,87 @@ const DashboardHeader = () => {
   //Fetch notifications
     const fetchNotifications = async () => {
       try {
-        const response = await axios.get(`${uri}/notifications`);
+        const response = await api.get("/notifications");
         setNotifications(response.data);
-        console.log(response.data);
       } catch (error) {
-        console.log('Error fetching notifications', error);
+        console.error('Error fetching notifications:', error.message);
       }
   };
   //Count new notificaitons
   const fetchUnreadCount = async () => {
     try {
-      const response = await axios.get(`${uri}/notifications`);
-      const count = response.data.filter(
-        (notification)=>notification.status==="unread"
-      ).length;
-      setUnreadCount(count);
+      const response = await api.get("/notifications/count");
+      setUnreadCount(response.data.unreadCount);
     } catch (error) {
-      console.log("Error fetching unread count", error);
+      console.error("Error fetching unread count:", error.message);
     }
   };
   //Mark all notifications s Read
   const markAsRead = async (messageId) => {
     try {
-      const response = await axios.patch(`${uri}/notifications/messages/${messageId}/read`);
-      console.log(response.data);
+      await api.patch(`/notifications/messages/${messageId}/read`);
       setNotifications((prev) =>
-        prev.map((notification) => ({ ...notification, status: 'read' }))
+        prev.map((notification) =>
+          notification._id === messageId
+            ? { ...notification, status: "read" }
+            : notification
+        )
       );
-      setUnreadCount(0);
+      setUnreadCount((count) => Math.max(0, count - 1));
     } catch (error) {
-      console.error('Error making messages as read');
+      console.error('Error marking notification as read:', error.message);
     }
   };
   //Toggle notificationss dropdown
     const toggleNotifications = () => {
     setIsNotificationsVisible((prevState) => {
       const newState = !prevState;
-      console.log(newState);
-      if (newState) {
-         fetchNotifications();
-      }
       return newState;
    });
   }
 // Read each notification details
 const handleNotificationClick = async (notificationId) => {
   try {
-    const response = await fetch(`${uri}/notifications/${notificationId}`);
-    const data = await response.json();
-    console.log(data);
-    setSelectedNotification(data);
+    const response = await api.get(`/notifications/${notificationId}`);
+    setSelectedNotification(response.data);
   } catch (error) {
-    console.error("Error fetching notification details:", error);
+    console.error("Error fetching notification details:", error.message);
   }
 };
 //Delete notification
 const handleDeleteNotification = async (notificationId, event) => {
   event.stopPropagation();
   try {
-    const response = await axios.delete(`${uri}/notifications/${notificationId}`);
-     console.log(response.data);
-      setNotifications((prev) => prev.filter((notification) =>notification._id !== notificationId));
-      // setSelectedNotification(null);
-      console.log("Notification deleted successfully");
-      // window.location.reload();
+    await api.delete(`/notifications/${notificationId}`);
+    const deletedNotification = notifications.find(
+      (notification) => notification._id === notificationId
+    );
+    setNotifications((prev) =>
+      prev.filter((notification) => notification._id !== notificationId)
+    );
+    if (deletedNotification?.status === "unread") {
+      setUnreadCount((count) => Math.max(0, count - 1));
+    }
+    setSelectedNotification((selected) =>
+      selected?._id === notificationId ? null : selected
+    );
   }
   catch (error) {
-    console.error("Error deleting notification", error);
+    console.error("Error deleting notification:", error.message);
   }
 };
   //Navigate to the notification related entity
   
 
   //Lgining out
-  const hanldeLogout = () => {
-    localStorage.removeItem('token');
-    navigate('/');
+  const handleLogout = async () => {
+    try {
+      await logoutAdmin();
+    } catch (error) {
+      console.error("Logout request failed:", error.message);
+    } finally {
+      navigate("/admin/login", { replace: true });
+    }
   };
   // //Toggling user  profile
   //  const hanldeDropdown = () => {
@@ -98,9 +103,7 @@ const handleDeleteNotification = async (notificationId, event) => {
     fetchUnreadCount();
   },[]);
   useEffect(() => {
-    if (isNotificationsVisible) {
-      fetchNotifications();
-    }
+    if (isNotificationsVisible) fetchNotifications();
   }, [isNotificationsVisible]);
   
 
@@ -112,19 +115,16 @@ const handleDeleteNotification = async (notificationId, event) => {
       {/* Actions */}
       <div className="flex items-center space-x-4">
        {/* Notifications Button */}
-       {unreadCount >0 && (
-         <button
-           onClick={toggleNotifications}
-           className="text-white relative p-2 py-4 px-4 rounded-full bg-gray-100 hover:bg-gray-400 focus:outline-none"
-           aria-label="notifications"
-         >
-           <i className="fas fa-bell"></i>
-           <span className="absolute top-4 right-1 bg-red-500 text-xs text-black rounded-full h-4 w-6 flex items-center justify-center">
-             {unreadCount}
-            
-           </span>
-         </button>
-       )}
+        <button
+          onClick={toggleNotifications}
+          className="text-white relative p-2 py-4 px-4 rounded-full bg-gray-100 hover:bg-gray-400 focus:outline-none"
+          aria-label={`Notifications: ${unreadCount} unread`}
+        >
+          <i className="fas fa-bell"></i>
+          <span className="absolute top-4 right-1 bg-red-500 text-xs text-black rounded-full h-4 w-6 flex items-center justify-center">
+            {unreadCount}
+          </span>
+        </button>
         {/* Notifications Dropdown */}
         {isNotificationsVisible && (
           <div className="absolute right-0 top-16 mt-2  bg-white rounded-md shadow-lg z-10 overflow-y-auto max-h-96 " style={{width: '40rem'}}>
@@ -144,8 +144,11 @@ const handleDeleteNotification = async (notificationId, event) => {
                 notifications.map((notification) => (
                   <li
                     key={notification._id}
-                    onClick={() => {handleNotificationClick(notification._id)
-                    notifications.filter((notification) => notification.status ==='unread').forEach((message) =>markAsRead(message._id))
+                    onClick={() => {
+                      handleNotificationClick(notification._id);
+                      if (notification.status === "unread") {
+                        markAsRead(notification._id);
+                      }
                     }}
                     
                     className={`px-4 py-2 text-sm  ${
@@ -177,16 +180,20 @@ const handleDeleteNotification = async (notificationId, event) => {
                   {selectedNotification.message}
                 </p>
                 <p className="text-sm text-gray-500">
-                  {selectedNotification.createdAt}
+                  Submitted:{" "}
+                  {new Date(
+                    selectedNotification.relatedEntity?.submitedAt ||
+                      selectedNotification.createdAt
+                  ).toLocaleString()}
                 </p>
                 <p className="text-sm text-gray-500">
-                  {selectedNotification.relatedEntity?.name}
-                </p>
-                <p className="text-sm text-gray-500"> 
-                  {selectedNotification.relatedEntity?.email}
+                  Name: {selectedNotification.relatedEntity?.name}
                 </p>
                 <p className="text-sm text-gray-500">
-                  {selectedNotification.relatedEntity?.message}
+                  Email: {selectedNotification.relatedEntity?.email}
+                </p>
+                <p className="text-sm text-gray-500">
+                  Message: {selectedNotification.relatedEntity?.message}
                 </p>
               </div>
             )}
@@ -214,12 +221,13 @@ const handleDeleteNotification = async (notificationId, event) => {
               >
                 Profile
               </a>
-              <a onClick={hanldeLogout}
-                href="/logout"
-                className="block px-4 py-2 text-white hover:text-gray-400"
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="block w-full px-4 py-2 text-left text-white hover:text-gray-400"
               >
                 Logout
-              </a>
+              </button>
             </div>
           )}
         </div>

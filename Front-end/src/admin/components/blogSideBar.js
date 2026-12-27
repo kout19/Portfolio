@@ -1,9 +1,21 @@
 import React,{useState} from "react";
+import { useNavigate } from "react-router-dom";
 import { FaBlog, FaBell, FaUser, FaSignInAlt, FaBars, FaTimes } from 'react-icons/fa';
+import { logoutAdmin } from "../../services/api";
 
 const SideBar = ({setSelectedComponenet}) => {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [isBlogOpen, setIsBlogOpen] = useState(false);
+  const handleLogout = async () => {
+    try {
+      await logoutAdmin();
+    } catch (error) {
+      console.error("Logout request failed:", error.message);
+    } finally {
+      navigate("/admin/login", { replace: true });
+    }
+  };
   const handleBlog = () => {
     setIsBlogOpen(!isBlogOpen);
   }
@@ -57,7 +69,7 @@ const SideBar = ({setSelectedComponenet}) => {
         </ul>
       </nav>
       <div className="p-4 border-t border-gray-700 ">
-        <button className="flex items-center gap-2 w-full  hover:text-red-400">
+        <button onClick={handleLogout} className="flex items-center gap-2 w-full  hover:text-red-400">
          <FaSignInAlt/><span>Logout</span>
         </button>
       </div>
