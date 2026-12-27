@@ -39,15 +39,16 @@ const SingInForms = ({ visible, onClose }) => {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-0  z-50 bg-black bg-opacity-50 flex items-center justify-center">
-      <div className=" bg-gradient-to-r from-[#5B2FF6] to-[#7B4DFF]   text-white p-6 rounded shadow-md w-full max-w-md relative mt-[100px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4">
+      <div className="relative w-full max-w-md rounded-3xl border border-line bg-paper p-6 text-ink shadow-card">
         <button
           onClick={onClose}
-          className="absolute top-2 right-2 text-gray-200 hover:text-gray-900"
+          className="absolute right-4 top-4 text-sm text-mute hover:text-ink"
+          aria-label="Close sign in"
         >
-          X
+          Close
         </button>
-        <h2 className="text-xl font-bold mb-4 text-center">
+        <h2 className="mb-4 text-center text-xl font-semibold tracking-tight">
           {isSignUp ? "Sign Up" : "Sign In"}
         </h2>
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -60,7 +61,7 @@ const SingInForms = ({ visible, onClose }) => {
                 type="text"
                 id="username"
                 {...register("username", { required: "Username is required" })}
-                className={`w-full border px-3 py-2 rounded ${errors.username ? "border-red-500" : "border-gray-500"}`}
+                className={`w-full rounded-xl border bg-white px-3 py-2 ${errors.username ? "border-red-500" : "border-line"}`}
                 placeholder="Your name"
               />
               {errors.username && (
@@ -84,7 +85,7 @@ const SingInForms = ({ visible, onClose }) => {
                   message: "Invalid email address",
                 },
               })}
-              className={`w-full border px-3 py-2 rounded ${errors.email ? "border-red-500" : "border-gray-500"}`}
+              className={`w-full rounded-xl border bg-white px-3 py-2 ${errors.email ? "border-red-500" : "border-line"}`}
               placeholder="Your Email"
             />
             {errors.email && (
@@ -107,7 +108,7 @@ const SingInForms = ({ visible, onClose }) => {
                   message: "Password must be at least 6 characters long",
                 },
               })}
-              className={`w-full border px-3 py-2 rounded ${errors.password ? "border-red-500" : "border-gray-500"}`}
+              className={`w-full rounded-xl border bg-white px-3 py-2 ${errors.password ? "border-red-500" : "border-line"}`}
               placeholder="Your Password"
             />
             {errors.password && (
@@ -118,7 +119,7 @@ const SingInForms = ({ visible, onClose }) => {
           </div>
           <button
             type="submit"
-            className={`button ${isSignUp ? "bg-gray-400 text-gray-700 cursor-not-allowed" : " bg-gradient-to-r from-[#7B2FF7] to-[#9B4DFF] "} w-full bg-blue-600 text-white py-2 rounded`}
+            className="w-full rounded-full bg-ink py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-[#C8C2BA]"
             disabled={loading} // Disable the button while loading
           >
             {
@@ -148,7 +149,7 @@ const SingInForms = ({ visible, onClose }) => {
           )}
           <button
             onClick={() => setIsSignUp(!isSignUp)}
-            className="text-blue-300 hover:underline "
+            className="text-violet hover:underline"
           >
             {isSignUp ? " Sign In" : " Sign Up"}
           </button>

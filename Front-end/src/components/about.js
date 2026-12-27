@@ -1,46 +1,27 @@
 import React from "react";
 import { motion } from "framer-motion";
+import SectionLabel from "./SectionLabel";
 
 const About = () => {
   return (
-    <section id="about" className="relative py-24 bg-[#120022] overflow-hidden">
-      {/* Subtle Background Glow */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[500px] 
-      bg-purple-700/20 blur-[140px] rounded-full pointer-events-none"
-      />
-
-      <motion.div
-        initial={{ opacity: 0, y: 80 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-        className="relative max-w-5xl mx-auto px-6 text-center"
-      >
-        {/* Section Title */}
-        <h2 className="text-3xl md:text-4xl font-semibold text-white mb-10">
-          About <span className="text-[#9B4DFF]">Me</span>
-        </h2>
-
-        {/* Content Card */}
-        <div
-          className="bg-gradient-to-br from-[#1A0033] to-[#240046] 
-        p-8 md:p-12 rounded-xl border border-purple-900/40 
-        backdrop-blur-lg shadow-lg"
+    <section id="about" className="border-t border-line bg-paper">
+      <div className="mx-auto max-w-page px-5 py-16 md:px-8 md:py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.5 }}
+          className="grid items-start gap-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10"
         >
-          <p className="text-purple-200 text-lg leading-relaxed mb-6">
-            I am a passionate Full Stack Web Developer focused on building
-            dynamic and scalable web applications. With experience in both
-            frontend and backend technologies, I enjoy transforming ideas into
-            functional, elegant digital solutions.
+          <SectionLabel index="01" label="About me" />
+          <p className="max-w-3xl text-lg leading-relaxed text-[#5C574F] sm:text-xl sm:leading-relaxed">
+            <span className="font-semibold text-ink">I work across the stack,</span>{" "}
+            from designing interfaces and APIs to deploying model-backed
+            features. I start with the user’s problem and reach for AI only
+            when it solves it better.
           </p>
-
-          <p className="text-purple-300 text-lg leading-relaxed">
-            I love working on projects that challenge creativity, performance,
-            and user experience — constantly improving and refining my craft.
-          </p>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </section>
   );
 };

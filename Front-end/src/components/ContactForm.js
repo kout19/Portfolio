@@ -1,18 +1,23 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { ClipLoader } from "react-spinners";
+import SectionLabel from "./SectionLabel";
 
 const uri = process.env.REACT_APP_BACKEND_URL;
 
 const Contact = () => {
-  const { register, handleSubmit, formState: { errors }, reset } = useForm();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm();
   const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false); // state to track loading status
-  
-  const onSubmit = async (data, e) => {
-    setLoading(true);  // set loading to true when form is being submitted
-    console.log("Form data submitted");
-    console.log(uri);
+  const [loading, setLoading] = useState(false);
+
+  const onSubmit = async (data) => {
+    setLoading(true);
 
     try {
       const response = await fetch(`${uri}/submit-contact`, {
@@ -20,136 +25,125 @@ const Contact = () => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data), // send form data to the backend
+        body: JSON.stringify(data),
       });
-      
+
       if (response.ok) {
         setSent(true);
         reset();
       } else {
         setSent(false);
-        console.log("Error submitting form", response.statusText);
         alert("There was an error submitting your form");
       }
     } catch (err) {
       console.error("Error occurred", err);
       alert("An error occurred. Please try again later");
     } finally {
-      setLoading(false); // set loading to false after submission (success or failure)
+      setLoading(false);
     }
   };
-return (
-  <section id="contact" className="relative py-8 bg-[#0B0016] overflow-hidden">
-    {/* Background Glow */}
-    <div
-      className="absolute right-0 bottom-0 w-[500px] h-[500px] 
-    bg-purple-600/20 blur-[140px] rounded-full pointer-events-none"
-    />
 
-    <div className="relative max-w-4xl mx-auto px-6">
-      {/* Section Title */}
-      <h2 className="text-3xl md:text-4xl font-semibold text-center text-white mb-12">
-        Contact <span className="text-[#9B4DFF]">Me</span>
-      </h2>
-
-      {/* Form Card */}
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="bg-gradient-to-br from-[#1A0033] to-[#240046]
-        border border-purple-900/40
-        backdrop-blur-lg
-        rounded-xl p-8 space-y-6"
-      >
-        {/* Name */}
-        <div>
-          <label className="block mb-2 text-purple-300 text-sm">Name</label>
-          <input
-            type="text"
-            {...register("name", { required: "Name is required" })}
-            className="w-full px-4 py-2 rounded-md 
-            bg-[#0B0016] text-white
-            border border-purple-800/50
-            focus:outline-none
-            focus:border-[#9B4DFF]
-            transition-all duration-300"
-          />
-          {errors.name && (
-            <p className="text-[#9B4DFF] text-sm mt-1">{errors.name.message}</p>
-          )}
-        </div>
-
-        {/* Email */}
-        <div>
-          <label className="block mb-2 text-purple-300 text-sm">Email</label>
-          <input
-            type="email"
-            {...register("email", { required: "Email is required" })}
-            className="w-full px-4 py-2 rounded-md 
-            bg-[#0B0016] text-white
-            border border-purple-800/50
-            focus:outline-none
-            focus:border-[#9B4DFF]
-            transition-all duration-300"
-          />
-          {errors.email && (
-            <p className="text-[#9B4DFF] text-sm mt-1">
-              {errors.email.message}
-            </p>
-          )}
-        </div>
-
-        {/* Message */}
-        <div>
-          <label className="block mb-2 text-purple-300 text-sm">Message</label>
-          <textarea
-            rows="5"
-            {...register("message", { required: "Message is required" })}
-            className="w-full px-4 py-2 rounded-md 
-            bg-[#0B0016] text-white
-            border border-purple-800/50
-            focus:outline-none
-            focus:border-[#9B4DFF]
-            transition-all duration-300 resize-none"
-          />
-          {errors.message && (
-            <p className="text-[#9B4DFF] text-sm mt-1">
-              {errors.message.message}
-            </p>
-          )}
-        </div>
-
-        {/* Submit Button */}
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-3 rounded-md font-medium text-white
-          bg-gradient-to-r from-[#7B2FF7] to-[#9B4DFF]
-          hover:opacity-90 transition-all duration-300
-          disabled:opacity-50 flex justify-center items-center"
-        >
-          {loading ? <ClipLoader color="#fff" size={20} /> : "Send Message"}
-        </button>
-
-        {/* Success Message */}
-        {sent && (
-          <div
-            className="mt-6 p-4 rounded-md 
-          bg-[#0B0016] border border-[#9B4DFF]/50"
-          >
-            <p className="text-purple-300 text-sm">
-              Your message has been sent successfully.
-            </p>
-            <p className="text-[#9B4DFF] text-sm mt-1">
-              I will contact you soon.
-            </p>
+  return (
+    <section id="contact" className="bg-paper">
+      <div className="mx-auto max-w-page px-5 py-8 md:px-8 md:py-12">
+        <div className="rounded-[28px] bg-lilac px-6 py-12 sm:px-10 md:px-14 md:py-16">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-xl">
+              <SectionLabel index="06" label="Contact" />
+              <h2 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-ink sm:text-5xl">
+                Have a project in <span className="text-violet">mind?</span>
+              </h2>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-[#5C564E] sm:text-base">
+                Let’s talk about what you’d like to build, whether it’s a web
+                application, an AI feature, or both.
+              </p>
+            </div>
+            <a
+              href="#contact-form"
+              className="inline-flex w-fit items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-white transition hover:bg-black"
+            >
+              <Mail size={16} />
+              Say hello
+              <ArrowUpRight size={15} />
+            </a>
           </div>
-        )}
-      </form>
-    </div>
-  </section>
-);
+        </div>
 
- 
+        <form
+          id="contact-form"
+          onSubmit={handleSubmit(onSubmit)}
+          className="mx-auto mt-6 max-w-2xl rounded-[28px] border border-line bg-white p-6 shadow-card sm:p-8"
+        >
+          <h3 className="text-lg font-semibold tracking-tight">Send a message</h3>
+          <p className="mt-1 text-sm text-mute">
+            This form goes to the same inbox as before.
+          </p>
+
+          <div className="mt-6 space-y-5">
+            <div>
+              <label htmlFor="name" className="mb-2 block text-sm text-[#4E4944]">
+                Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                {...register("name", { required: "Name is required" })}
+                className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-violet"
+              />
+              {errors.name && (
+                <p className="mt-1 text-sm text-violet">{errors.name.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="email" className="mb-2 block text-sm text-[#4E4944]">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                {...register("email", { required: "Email is required" })}
+                className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-violet"
+              />
+              {errors.email && (
+                <p className="mt-1 text-sm text-violet">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="message" className="mb-2 block text-sm text-[#4E4944]">
+                Message
+              </label>
+              <textarea
+                id="message"
+                rows="5"
+                {...register("message", { required: "Message is required" })}
+                className="w-full resize-none rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-violet"
+              />
+              {errors.message && (
+                <p className="mt-1 text-sm text-violet">{errors.message.message}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex w-full items-center justify-center rounded-full bg-ink py-3 text-sm font-medium text-white transition hover:bg-black disabled:opacity-50"
+            >
+              {loading ? <ClipLoader color="#fff" size={20} /> : "Send Message"}
+            </button>
+
+            {sent && (
+              <div className="rounded-2xl border border-[#DDD4F5] bg-[#F7F4FF] p-4">
+                <p className="text-sm text-ink">Your message has been sent successfully.</p>
+                <p className="mt-1 text-sm text-mute">I will contact you soon.</p>
+              </div>
+            )}
+          </div>
+        </form>
+      </div>
+    </section>
+  );
 };
 
 export default Contact;

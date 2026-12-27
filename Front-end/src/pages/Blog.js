@@ -1,5 +1,5 @@
 import React from "react";
-// import Header from "../components/Header";
+
 const Blog = () => {
   const posts = [
     {
@@ -15,25 +15,40 @@ const Blog = () => {
       excerpt: "A beginner-friendly guide to learning React and building your first app",
     },
   ];
+
   return (
-    <div>
-      {/* <Header /> */}
-      <main className="container mx-auto p-8">
-        <h1 className="text-4xl font-bold mb-6">Blog</h1>
-        <ul className="space-y-4">
+    <div className="min-h-screen bg-paper text-ink">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-page items-center justify-between px-5 py-4 md:px-8">
+          <a href="/" className="text-sm font-semibold tracking-tight">
+            Kefyalew Kindie.
+          </a>
+          <a href="/" className="text-sm text-mute hover:text-ink">
+            Back home
+          </a>
+        </div>
+      </header>
+      <main className="mx-auto max-w-3xl px-5 py-14 md:px-8">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#8D8794]">
+          Notes
+        </p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-[-0.04em]">Blog</h1>
+        <ul className="mt-10 divide-y divide-line border-y border-line">
           {posts.map((post) => (
-            <li key={post.id} className="boder-b pb-4">
+            <li key={post.id} className="py-6">
               <a href={`/blog/${post.id}`}>
-                <h2 className="text-2xl font-semibold text-blue-600 cursor-pointer">{post.title}</h2>
+                <h2 className="text-2xl font-semibold tracking-tight text-ink">
+                  {post.title}
+                </h2>
               </a>
-              <p className="text-gray-500">{post.date}</p>
-              <p className="">{post.excerpt}</p>
+              <p className="mt-2 text-sm text-mute">{post.date}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#5C574F]">{post.excerpt}</p>
             </li>
           ))}
         </ul>
       </main>
     </div>
-  )
+  );
+};
 
-}
 export default Blog;

@@ -1,91 +1,89 @@
 import React from "react";
-import Typewriter from "react-typewriter-effect";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
 import avatar from "../assets/images/avater.png";
 
 const Hero = () => {
   return (
-    <section
-      id="hero"
-      className="relative min-h-screen flex items-center 
-      bg-[#0B0016] overflow-hidden pt-4"
-    >
-      {/* Background Glow */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-[700px] h-[700px] bg-purple-600/20 rounded-full blur-[160px]" />
-      </div>
+    <section id="hero" className="bg-paper">
+      <div className="mx-auto grid max-w-page items-center gap-12 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(280px,0.85fr)] lg:gap-16 lg:py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+        >
+          <p className="mb-6 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-violet">
+            <span className="h-1.5 w-1.5 rounded-full bg-violet" />
+            Full-stack and AI engineer
+          </p>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
-        <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-8">
-          {/* LEFT SIDE — AVATAR */}
-          <div className="flex justify-center relative mt-16">
-            {/* Soft halo */}
-            <div className="absolute w-32 h-32 bg-[#9B4DFF]/40 rounded-full blur-[70px]" />
+          <h1 className="max-w-[12ch] text-[3.15rem] font-semibold leading-[0.92] tracking-[-0.045em] text-ink sm:text-6xl lg:text-[4.6rem]">
+            Full-Stack
+            <br />
+            Developer
+            <br />
+            <span className="text-violet">& AI Engineer.</span>
+          </h1>
 
-            <img
-              src={avatar}
-              alt="Kefyalew Avatar"
-              className="relative w-24 h-24 md:w-32 md:h-32
-              rounded-full object-cover border border-purple-500/40 "
-            />
+          <p className="mt-7 max-w-md text-base leading-relaxed text-mute sm:text-[17px]">
+            I’m Kefyalew. I build complete web applications and integrate AI
+            where it makes the product more useful.
+          </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a
+              href="#projects"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-white transition hover:bg-black"
+            >
+              View Projects
+              <ArrowRight size={16} />
+            </a>
+            <a
+              href="https://github.com/kout19"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-5 py-3 text-sm font-medium text-ink transition hover:border-[#d4cdc3]"
+            >
+              GitHub
+              <ArrowUpRight size={16} />
+            </a>
           </div>
+        </motion.div>
 
-          {/* RIGHT SIDE — TEXT */}
-          <div className="text-center text-white max-w-xl">
-            <p className="text-purple-300 mb-3 tracking-wide text-sm md:text-base">
-              Hi, I am <span className="text-[#9B4DFF]">Kefyalew</span>
-            </p>
-
-            <h1 className="text-3xl md:text-5xl font-semibold leading-tight">
-              I’m a Software Engineer.
-            </h1>
-
-            {/* Looping Typewriter */}
-            <div className="mt-4 text-base md:text-lg text-purple-200">
-              <Typewriter
-                textStyle={{ fontSize: "20px" }}
-                startDelay={500}
-                cursorColor="#9B4DFF"
-                multiText={[
-                  "Full Stack Web Developer",
-                  "Technical Instructor",
-                ]}
-                multiTextDelay={1000}
-                typeSpeed={80}
-                multiTextLoop={true}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.08, ease: "easeOut" }}
+          className="relative mx-auto w-full max-w-[420px]"
+        >
+          <div className="relative rounded-[28px] border border-line bg-white p-3 shadow-card">
+            <div className="relative overflow-hidden rounded-[22px] bg-[#F3EEF8]">
+              <span className="absolute left-3 top-3 h-4 w-4 border-l border-t border-violet/70" />
+              <span className="absolute right-3 top-3 h-4 w-4 border-r border-t border-violet/70" />
+              <span className="absolute bottom-3 left-3 h-4 w-4 border-b border-l border-violet/70" />
+              <span className="absolute bottom-3 right-3 h-4 w-4 border-b border-r border-violet/70" />
+              <img
+                src={avatar}
+                alt="Portrait of Kefyalew Kindie"
+                className="aspect-[5/4] w-full object-contain object-center"
               />
             </div>
 
-            <p className="mt-5 text-purple-300 leading-relaxed text-sm md:text-base">
-              A passionate full-stack developer building meaningful and
-              high-performance digital products that balance user experience and{" "}
-              <span className="text-[#9B4DFF] inline-block">
-                <Typewriter
-                  textStyle={{ fontSize: "16px", display: "inline" }}
-                  startDelay={500}
-                  cursorColor="#9B4DFF"
-                  multiText={[
-                    "business goals.",
-                    "business impact.",
-                    "measurable outcomes.",
-                  ]}
-                  multiTextDelay={1900}
-                  typeSpeed={80}
-                />
-              </span>
-            </p>
+            <span className="absolute left-0 top-1/2 hidden -translate-x-1/3 -translate-y-1/2 items-center gap-1.5 rounded-full border border-[#E4DDF8] bg-white px-3 py-1.5 text-xs font-medium text-[#4C4670] shadow-sm sm:inline-flex">
+              <span className="text-violet">⌘</span>
+              Full-Stack
+            </span>
+            <span className="absolute bottom-16 right-0 hidden translate-x-2 items-center gap-1.5 rounded-full bg-[#2A2433] px-3 py-1.5 text-xs font-medium text-white shadow-sm sm:inline-flex">
+              <span className="text-[#C4B5FD]">✦</span>
+              Applied AI
+            </span>
 
-            <div className="mt-6">
-              <a
-                href="#contact"
-                className="px-6 py-2.5 rounded-md text-sm md:text-base font-medium text-white
-                bg-gradient-to-r from-[#7B2FF7] to-[#9B4DFF]
-                hover:opacity-90 transition-all duration-300"
-              >
-                Hire Me
-              </a>
+            <div className="flex items-center justify-between px-2 pb-1 pt-3 text-[11px] font-medium uppercase tracking-[0.18em] text-[#8A847C]">
+              <span>Kefyalew Kindie</span>
+              <span>Fig. 01</span>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

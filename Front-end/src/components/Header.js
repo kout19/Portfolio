@@ -1,105 +1,134 @@
 import React, { useEffect, useState } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+
+const links = [
+  { id: "about", label: "About" },
+  { id: "expertise", label: "Expertise" },
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "education", label: "Learning" },
+];
 
 const Header = ({ onSignInClick }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
 
-  const headerLinks = ["about", "skills", "projects", "contact"];
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 8);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-  const handleSetActive = (section) => {
+  const closeAnd = (section) => {
     setActiveSection(section);
     setIsMenuOpen(false);
   };
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 
-      ${
+      className={`sticky top-0 z-50 border-b transition-colors duration-300 ${
         isScrolled
-          ? "bg-[#0B0016]/80 backdrop-blur-lg border-b border-purple-900/40"
-          : "bg-transparent"
+          ? "border-line bg-paper/90 backdrop-blur-md"
+          : "border-line/80 bg-paper"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        {/* Logo */}
-        <a
-          href="#hero"
-          className="text-xl font-semibold text-white tracking-wide"
-        >
-          Kefyalew
+      <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-5 py-3.5 md:px-8">
+        <a href="#hero" className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-[11px] font-semibold tracking-wide text-white">
+            KK
+          </span>
+          <span className="truncate text-[15px] font-semibold tracking-tight">
+            Kefyalew Kindie.
+          </span>
         </a>
 
-        {/* Mobile Button */}
-        <button
-          className="lg:hidden text-purple-300"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M4 6h16M4 12h16m-7 6h7"
-            />
-          </svg>
-        </button>
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
+          {links.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              onClick={() => setActiveSection(link.id)}
+              className={`text-sm transition-colors ${
+                activeSection === link.id
+                  ? "text-ink"
+                  : "text-[#5F5A55] hover:text-ink"
+              }`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
 
-        {/* Nav */}
-        <nav
-          className={`${
-            isMenuOpen ? "block" : "hidden"
-          } lg:flex absolute lg:static top-full right-0 w-full 
-          bg-[#120022] lg:bg-transparent lg:w-auto`}
+        <div className="hidden items-center gap-2 lg:flex">
+          <button
+            type="button"
+            onClick={onSignInClick}
+            className="rounded-full px-3 py-2 text-sm text-[#5F5A55] transition hover:text-ink"
+          >
+            Sign in
+          </button>
+          <a
+            href="#contact"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink shadow-sm transition hover:border-[#d4cdc3]"
+          >
+            Let’s talk
+            <ArrowUpRight size={15} />
+          </a>
+        </div>
+
+        <button
+          type="button"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink lg:hidden"
+          aria-expanded={isMenuOpen}
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setIsMenuOpen((open) => !open)}
         >
-          <ul className="flex flex-col lg:flex-row lg:items-center lg:ml-auto lg:space-x-8 text-sm">
-            {headerLinks.map((section) => (
-              <li key={section}>
+          {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
+      </div>
+
+      {isMenuOpen && (
+        <nav
+          className="border-t border-line bg-paper px-5 py-4 lg:hidden"
+          aria-label="Mobile"
+        >
+          <ul className="flex flex-col">
+            {links.map((link) => (
+              <li key={link.id}>
                 <a
-                  href={`#${section}`}
-                  onClick={() => handleSetActive(section)}
-                  className={`block py-3 px-4 transition-all duration-300
-                  ${
-                    activeSection === section
-                      ? "text-[#9B4DFF] border-b border-[#9B4DFF]"
-                      : "text-purple-200 hover:text-[#9B4DFF]"
-                  }`}
+                  href={`#${link.id}`}
+                  onClick={() => closeAnd(link.id)}
+                  className="block py-3 text-base text-ink"
                 >
-                  {section.charAt(0).toUpperCase() + section.slice(1)}
+                  {link.label}
                 </a>
               </li>
             ))}
-
-            <li className="px-4 py-3 lg:py-0">
+            <li className="mt-2 flex flex-col gap-2 sm:flex-row">
+              <a
+                href="#contact"
+                onClick={() => setIsMenuOpen(false)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-white"
+              >
+                Let’s talk
+                <ArrowUpRight size={15} />
+              </a>
               <button
+                type="button"
                 onClick={() => {
                   setIsMenuOpen(false);
                   onSignInClick();
                 }}
-                className="px-5 py-2 rounded-md text-sm font-medium 
-                bg-gradient-to-r from-[#7B2FF7] to-[#9B4DFF] 
-                hover:opacity-90 transition-all duration-300"
+                className="rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium"
               >
-                Sign In
+                Sign in
               </button>
             </li>
           </ul>
         </nav>
-      </div>
+      )}
     </header>
   );
 };

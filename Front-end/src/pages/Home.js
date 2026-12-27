@@ -4,6 +4,8 @@ import Hero from "../components/Hero";
 import About from "../components/about";
 import Skills from "../components/Skills";
 import Projects from "../components/Projects";
+import Experience from "../components/Experience";
+import Education from "../components/Education";
 import Contact from "../components/ContactForm";
 import Footer from "../components/Footer";
 import SingInForms from "../components/singin";
@@ -28,6 +30,8 @@ const Home = () => {
       <About />
       <Skills />
       <Projects />
+      <Experience />
+      <Education />
       <Contact />
       <Footer />
       <Chatbot />
