@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://portfolio-2xsy.vercel.app/sitemap.xml

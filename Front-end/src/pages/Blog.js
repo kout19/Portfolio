@@ -1,6 +1,34 @@
-import React from "react";
+import React, { useEffect } from "react";
 
 const Blog = () => {
+  useEffect(() => {
+    const title = "Notes | Kefyalew Kindie";
+    const description =
+      "Notes by Kefyalew Kindie about building a portfolio and learning React.";
+    document.title = title;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", description);
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute("href", "https://portfolio-2xsy.vercel.app/blog");
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute("content", title);
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute("content", description);
+    document
+      .querySelector('meta[property="og:url"]')
+      ?.setAttribute("content", "https://portfolio-2xsy.vercel.app/blog");
+    document
+      .querySelector('meta[name="twitter:title"]')
+      ?.setAttribute("content", title);
+    document
+      .querySelector('meta[name="twitter:description"]')
+      ?.setAttribute("content", description);
+  }, []);
+
   const posts = [
     {
       id: "1",

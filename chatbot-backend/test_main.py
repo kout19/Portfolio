@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import os
 import unittest
@@ -13,6 +14,7 @@ import main
 class FakeModels:
     def __init__(self):
         self.calls = []
+        self.stream_calls = []
         self.failure = None
 
     async def generate_content(self, **kwargs):
@@ -20,6 +22,17 @@ class FakeModels:
         if self.failure:
             raise self.failure
         return SimpleNamespace(text="Kefyalew builds full-stack and AI projects.")
+
+    async def generate_content_stream(self, **kwargs):
+        self.stream_calls.append(kwargs)
+        if self.failure:
+            raise self.failure
+
+        async def chunks():
+            yield SimpleNamespace(text="Kefyalew builds ")
+            yield SimpleNamespace(text="full-stack and AI projects.")
+
+        return chunks()
 
 
 class FakeClient:
@@ -89,6 +102,56 @@ class ChatEndpointTests(unittest.TestCase):
         response = self.client.post("/chat", json={"message": "Hello"})
 
         self.assertEqual(response.status_code, 504)
+
+    def test_streaming_returns_incremental_ndjson_events(self):
+        response = self.client.post(
+            "/chat",
+            json={"message": "What does Kefyalew build?"},
+            headers={"Accept": "application/x-ndjson"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "application/x-ndjson")
+        events = [json.loads(line) for line in response.text.splitlines()]
+        self.assertEqual(
+            events,
+            [
+                {"type": "token", "text": "Kefyalew builds "},
+                {"type": "token", "text": "full-stack and AI projects."},
+                {"type": "done"},
+            ],
+        )
+        self.assertEqual(self.fake_client.models.stream_calls[0]["model"], "test-model")
+
+    def test_streaming_sanitizes_upstream_errors(self):
+        self.fake_client.models.failure = RuntimeError("private upstream details")
+
+        response = self.client.post(
+            "/chat",
+            json={"message": "Hello"},
+            headers={"Accept": "application/x-ndjson"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("private upstream details", response.text)
+        self.assertEqual(
+            json.loads(response.text.splitlines()[0]),
+            {
+                "type": "error",
+                "message": "The assistant could not generate a reply right now.",
+            },
+        )
+
+    def test_upstream_rate_limit_is_forwarded_with_retry_after(self):
+        error = RuntimeError("private upstream details")
+        error.code = 429
+        self.fake_client.models.failure = error
+
+        response = self.client.post("/chat", json={"message": "Hello"})
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.headers["Retry-After"], "5")
+        self.assertNotIn("private upstream details", response.text)
 
     def test_rate_limit_rejects_excess_requests(self):
         with patch("main.RATE_LIMIT_REQUESTS", 1):

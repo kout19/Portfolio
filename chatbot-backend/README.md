@@ -18,11 +18,19 @@ Send chat requests to `POST /chat` as JSON:
 }
 ```
 
+For progressive output, send `Accept: application/x-ndjson` with the same
+request body. Each newline-delimited event is a JSON object: `token` events
+contain text fragments, followed by `done`; an `error` event contains a
+sanitized user-facing message. Clients that omit this header continue to
+receive the existing `{"reply":"..."}` JSON response.
+
 The request is limited to 16 KiB, messages and history entries are bounded, and
 each client IP is limited to 20 requests per minute per running worker. The
-service returns `429` for rate limits, `502` for Gemini failures, `503` when
-`GEMINI_API_KEY` is missing, and `504` when generation times out. `/health` is a
-lightweight liveness endpoint. A host that scales instances to zero can still
-have platform cold-start latency; model discovery and synchronous generation
-have been removed, but a deployed service must be measured to quantify its
-cold-start behavior.
+service returns `429` for client or Gemini rate limits, `502` for other Gemini
+failures, `503` when the service is unavailable or `GEMINI_API_KEY` is missing,
+and `504` when generation times out. Performance logs record response-header
+latency, Gemini generation duration, first-token latency for streams, and stream
+completion/cancellation without recording prompts, replies, or client IPs.
+`/health` is a lightweight liveness endpoint. A host that scales instances to
+zero can still have platform cold-start latency; compare measurements after
+deployment to account for hosting and network conditions.

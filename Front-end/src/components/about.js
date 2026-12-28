@@ -15,10 +15,13 @@ const About = () => {
         >
           <SectionLabel index="01" label="About me" />
           <p className="max-w-3xl text-lg leading-relaxed text-[#5C574F] sm:text-xl sm:leading-relaxed">
-            <span className="font-semibold text-ink">I work across the stack,</span>{" "}
-            from designing interfaces and APIs to deploying model-backed
-            features. I start with the user’s problem and reach for AI only
-            when it solves it better.
+            <span className="font-semibold text-ink">
+              I work across full-stack web development and AI engineering,
+            </span>{" "}
+            building React and Node.js applications alongside Python and
+            FastAPI services. My projects include AI-powered web applications
+            and practical machine-learning tools, designed around the problem
+            they need to solve.
           </p>
         </motion.div>
       </div>

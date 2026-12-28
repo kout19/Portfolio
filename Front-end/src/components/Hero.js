@@ -14,7 +14,7 @@ const Hero = () => {
         >
           <p className="mb-6 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-violet">
             <span className="h-1.5 w-1.5 rounded-full bg-violet" />
-            Full-stack and AI engineer
+            Kefyalew Kindie · Full-stack and AI engineer
           </p>
 
           <h1 className="max-w-[12ch] text-[3.15rem] font-semibold leading-[0.92] tracking-[-0.045em] text-ink sm:text-6xl lg:text-[4.6rem]">
@@ -26,8 +26,9 @@ const Hero = () => {
           </h1>
 
           <p className="mt-7 max-w-md text-base leading-relaxed text-mute sm:text-[17px]">
-            I’m Kefyalew. I build complete web applications and integrate AI
-            where it makes the product more useful.
+            I build full-stack web applications with React and Node.js, and
+            Python and FastAPI services for practical AI and machine-learning
+            features.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">

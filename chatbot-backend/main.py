@@ -1,7 +1,9 @@
 import asyncio
+import json
 import logging
 import os
 import time
+import uuid
 from collections import deque
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -10,7 +12,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
@@ -97,6 +99,7 @@ app.add_middleware(
     allow_origins=allowed_origins,
     allow_methods=["POST"],
     allow_headers=["Content-Type"],
+    expose_headers=["X-Request-ID"],
 )
 
 
@@ -128,7 +131,20 @@ async def limit_request_body(request: Request, call_next):
                     status_code=413,
                     content={"detail": "Chat request is too large"},
                 )
-    return await call_next(request)
+    request_id = uuid.uuid4().hex
+    request.state.request_id = request_id
+    started_at = time.perf_counter()
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    logger.info(
+        "HTTP response started request_id=%s method=%s path=%s status=%d response_headers_ms=%.2f",
+        request_id,
+        request.method,
+        request.url.path,
+        response.status_code,
+        (time.perf_counter() - started_at) * 1_000,
+    )
+    return response
 
 
 def enforce_rate_limit(client_id: str) -> None:
@@ -170,18 +186,7 @@ async def health():
     return {"status": "ok"}
 
 
-@app.post("/chat")
-async def chat(chat_request: ChatRequest, request: Request):
-    if not chat_request.message.strip():
-        raise HTTPException(status_code=422, detail="Message cannot be blank")
-
-    client_id = request.client.host if request.client else "unknown"
-    enforce_rate_limit(client_id)
-
-    client = request.app.state.gemini_client
-    if client is None:
-        raise HTTPException(status_code=503, detail="The assistant is not configured")
-
+def build_contents(chat_request: ChatRequest) -> list[types.Content]:
     contents = [
         types.Content(
             role="model" if turn.role == "assistant" else "user",
@@ -195,23 +200,149 @@ async def chat(chat_request: ChatRequest, request: Request):
             parts=[types.Part(text=chat_request.message.strip())],
         )
     )
+    return contents
 
+
+def stream_event(event_type: str, **values: str) -> str:
+    return json.dumps({"type": event_type, **values}) + "\n"
+
+
+def upstream_error(error: Exception) -> tuple[int, str]:
+    status_code = getattr(error, "code", None)
+    if status_code == 429:
+        return 429, "The assistant is busy. Please wait a moment and try again."
+    if status_code == 503:
+        return 503, "The assistant is temporarily unavailable. Please try again shortly."
+    return 502, "The assistant could not generate a reply right now."
+
+
+def log_upstream_error(error: Exception, request_id: str) -> None:
+    status_code = getattr(error, "code", None)
+    logger.warning(
+        "Gemini request failed request_id=%s status=%s error_type=%s",
+        request_id,
+        status_code if isinstance(status_code, int) else "unknown",
+        type(error).__name__,
+    )
+
+
+@app.post("/chat")
+async def chat(chat_request: ChatRequest, request: Request):
+    if not chat_request.message.strip():
+        raise HTTPException(status_code=422, detail="Message cannot be blank")
+
+    client_id = request.client.host if request.client else "unknown"
+    enforce_rate_limit(client_id)
+
+    client = request.app.state.gemini_client
+    if client is None:
+        raise HTTPException(status_code=503, detail="The assistant is not configured")
+
+    contents = build_contents(chat_request)
+    config = types.GenerateContentConfig(system_instruction=MY_CONTEXT)
+    request_id = request.state.request_id
+
+    if "application/x-ndjson" in request.headers.get("accept", "").lower():
+        async def generate_stream():
+            started_at = time.perf_counter()
+            first_token_ms = None
+            outcome = "failed"
+            try:
+                async with asyncio.timeout(GENERATION_TIMEOUT_SECONDS):
+                    stream = await client.aio.models.generate_content_stream(
+                        model=MODEL_NAME,
+                        contents=contents,
+                        config=config,
+                    )
+                    async for response in stream:
+                        text = response.text
+                        if not text:
+                            continue
+                        if first_token_ms is None:
+                            first_token_ms = (time.perf_counter() - started_at) * 1_000
+                        yield stream_event("token", text=text)
+
+                if first_token_ms is None:
+                    logger.warning(
+                        "Gemini stream returned no text request_id=%s model=%s generation_ms=%.2f",
+                        request_id,
+                        MODEL_NAME,
+                        (time.perf_counter() - started_at) * 1_000,
+                    )
+                    yield stream_event(
+                        "error",
+                        message="The assistant returned an empty reply. Please try again.",
+                    )
+                    return
+
+                outcome = "completed"
+                logger.info(
+                    "Gemini stream completed request_id=%s model=%s ttft_ms=%.2f generation_ms=%.2f",
+                    request_id,
+                    MODEL_NAME,
+                    first_token_ms,
+                    (time.perf_counter() - started_at) * 1_000,
+                )
+                yield stream_event("done")
+            except TimeoutError:
+                outcome = "timeout"
+                logger.warning(
+                    "Gemini stream timed out request_id=%s model=%s elapsed_ms=%.2f",
+                    request_id,
+                    MODEL_NAME,
+                    (time.perf_counter() - started_at) * 1_000,
+                )
+                yield stream_event(
+                    "error",
+                    message="The assistant timed out. Please try again.",
+                )
+            except asyncio.CancelledError:
+                outcome = "cancelled"
+                raise
+            except Exception as error:
+                outcome = "upstream_error"
+                log_upstream_error(error, request_id)
+                _, message = upstream_error(error)
+                yield stream_event("error", message=message)
+            finally:
+                logger.info(
+                    "Chat stream finished request_id=%s outcome=%s stream_ms=%.2f",
+                    request_id,
+                    outcome,
+                    (time.perf_counter() - started_at) * 1_000,
+                )
+
+        return StreamingResponse(
+            generate_stream(),
+            media_type="application/x-ndjson",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    generation_started_at = time.perf_counter()
     try:
         response = await asyncio.wait_for(
             client.aio.models.generate_content(
                 model=MODEL_NAME,
                 contents=contents,
-                config=types.GenerateContentConfig(system_instruction=MY_CONTEXT),
+                config=config,
             ),
             timeout=GENERATION_TIMEOUT_SECONDS,
         )
     except asyncio.TimeoutError:
+        logger.warning(
+            "Gemini request timed out request_id=%s model=%s generation_ms=%.2f",
+            request_id,
+            MODEL_NAME,
+            (time.perf_counter() - generation_started_at) * 1_000,
+        )
         raise HTTPException(status_code=504, detail="The assistant timed out. Please try again.")
     except Exception as error:
-        logger.warning("Gemini request failed (%s)", type(error).__name__)
+        log_upstream_error(error, request_id)
+        status_code, message = upstream_error(error)
         raise HTTPException(
-            status_code=502,
-            detail="The assistant could not generate a reply right now.",
+            status_code=status_code,
+            detail=message,
+            headers={"Retry-After": "5"} if status_code in (429, 503) else None,
         )
 
     if not response.text:
@@ -219,6 +350,12 @@ async def chat(chat_request: ChatRequest, request: Request):
             status_code=502,
             detail="The assistant returned an empty reply. Please try again.",
         )
+    logger.info(
+        "Gemini generation completed request_id=%s model=%s mode=json generation_ms=%.2f",
+        request_id,
+        MODEL_NAME,
+        (time.perf_counter() - generation_started_at) * 1_000,
+    )
     return {"reply": response.text}
 
 

@@ -27,6 +27,25 @@ It correctly bundles React in production mode and optimizes the build for the be
 The build is minified and the filenames include the hashes.\
 Your app is ready to be deployed!
 
+The public homepage metadata, structured Person data, and crawlable portfolio
+summary are included in the initial HTML. `npm run build` also copies
+`public/robots.txt` and `public/sitemap.xml` to the deployable `build` folder.
+The interactive React app replaces the static summary when it starts; no
+framework migration or prerendering dependency is required. Keep the static
+summary aligned with the homepage when project, education, or experience facts
+change.
+
+For Vercel, keep the project root directory set to `Front-end` (if it is not
+already) and deploy the production build. After deploying, check
+`https://portfolio-2xsy.vercel.app/robots.txt` and
+`https://portfolio-2xsy.vercel.app/sitemap.xml`.
+
+To submit the site to Google Search Console, add the URL-prefix property
+`https://portfolio-2xsy.vercel.app/`, complete the verification method Google
+provides, and submit `https://portfolio-2xsy.vercel.app/sitemap.xml` under
+**Sitemaps**. Google indexing and rankings are not guaranteed by sitemap
+submission.
+
 See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
 
 ### `npm run eject`
