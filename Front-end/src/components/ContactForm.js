@@ -47,7 +47,7 @@ const Contact = () => {
         serverMessage ||
           (process.env.NODE_ENV === "development"
             ? `Contact request failed${error.response ? ` (HTTP ${error.response.status})` : ""}: ${error.message}${requestUrl ? ` — ${requestUrl}` : ""}`
-            : "Unable to send your message. Check your connection and try again.")
+            : "Unable to send your message. Check your connection and try again."),
       );
     } finally {
       submissionInFlight.current = false;
@@ -86,14 +86,20 @@ const Contact = () => {
           onSubmit={handleSubmit(onSubmit)}
           className="mx-auto mt-6 max-w-2xl rounded-[28px] border border-line bg-white p-6 shadow-card sm:p-8"
         >
-          <h3 className="text-lg font-semibold tracking-tight">Send a message</h3>
+          <h3 className="text-lg font-semibold tracking-tight">
+            Send a message
+          </h3>
           <p className="mt-1 text-sm text-mute">
-            This form goes to the same inbox as before.
+            I will get back to you as soon as possible. Please provide your
+            name, email, and a brief description of your project or inquiry.
           </p>
 
           <div className="mt-6 space-y-5">
             <div>
-              <label htmlFor="name" className="mb-2 block text-sm text-[#4E4944]">
+              <label
+                htmlFor="name"
+                className="mb-2 block text-sm text-[#4E4944]"
+              >
                 Name
               </label>
               <input
@@ -102,18 +108,29 @@ const Contact = () => {
                 maxLength="50"
                 {...register("name", {
                   required: "Name is required",
-                  minLength: { value: 3, message: "Name must be at least 3 characters" },
-                  maxLength: { value: 50, message: "Name cannot exceed 50 characters" },
+                  minLength: {
+                    value: 3,
+                    message: "Name must be at least 3 characters",
+                  },
+                  maxLength: {
+                    value: 50,
+                    message: "Name cannot exceed 50 characters",
+                  },
                 })}
                 className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-violet"
               />
               {errors.name && (
-                <p className="mt-1 text-sm text-violet">{errors.name.message}</p>
+                <p className="mt-1 text-sm text-violet">
+                  {errors.name.message}
+                </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm text-[#4E4944]">
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm text-[#4E4944]"
+              >
                 Email
               </label>
               <input
@@ -122,7 +139,10 @@ const Contact = () => {
                 maxLength="254"
                 {...register("email", {
                   required: "Email is required",
-                  maxLength: { value: 254, message: "Email address is too long" },
+                  maxLength: {
+                    value: 254,
+                    message: "Email address is too long",
+                  },
                   pattern: {
                     value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                     message: "Enter a valid email address",
@@ -131,12 +151,17 @@ const Contact = () => {
                 className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-violet"
               />
               {errors.email && (
-                <p className="mt-1 text-sm text-violet">{errors.email.message}</p>
+                <p className="mt-1 text-sm text-violet">
+                  {errors.email.message}
+                </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="message" className="mb-2 block text-sm text-[#4E4944]">
+              <label
+                htmlFor="message"
+                className="mb-2 block text-sm text-[#4E4944]"
+              >
                 Message
               </label>
               <textarea
@@ -145,13 +170,21 @@ const Contact = () => {
                 maxLength="500"
                 {...register("message", {
                   required: "Message is required",
-                  minLength: { value: 4, message: "Message must be at least 4 characters" },
-                  maxLength: { value: 500, message: "Message cannot exceed 500 characters" },
+                  minLength: {
+                    value: 4,
+                    message: "Message must be at least 4 characters",
+                  },
+                  maxLength: {
+                    value: 500,
+                    message: "Message cannot exceed 500 characters",
+                  },
                 })}
                 className="w-full resize-none rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-violet"
               />
               {errors.message && (
-                <p className="mt-1 text-sm text-violet">{errors.message.message}</p>
+                <p className="mt-1 text-sm text-violet">
+                  {errors.message.message}
+                </p>
               )}
             </div>
 
@@ -165,8 +198,12 @@ const Contact = () => {
 
             {sent && (
               <div className="rounded-2xl border border-[#DDD4F5] bg-[#F7F4FF] p-4">
-                <p className="text-sm text-ink">Your message has been sent successfully.</p>
-                <p className="mt-1 text-sm text-mute">I will contact you soon.</p>
+                <p className="text-sm text-ink">
+                  Your message has been sent successfully.
+                </p>
+                <p className="mt-1 text-sm text-mute">
+                  I will contact you soon.
+                </p>
               </div>
             )}
             {submitError && (
