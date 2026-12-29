@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Download, Menu, X } from "lucide-react";
+import { PUBLIC_RESUME_DOWNLOAD_URL } from "../services/api";
+const RESUME_FILENAME = "Kefyalew_Kindie_Resume.pdf";
 
 const links = [
   { id: "about", label: "About" },
@@ -9,7 +11,7 @@ const links = [
   { id: "education", label: "Learning" },
 ];
 
-const Header = ({ onSignInClick }) => {
+const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -62,13 +64,14 @@ const Header = ({ onSignInClick }) => {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <button
-            type="button"
-            onClick={onSignInClick}
-            className="rounded-full px-3 py-2 text-sm text-[#5F5A55] transition hover:text-ink"
+          <a
+            href={PUBLIC_RESUME_DOWNLOAD_URL}
+            download={RESUME_FILENAME}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-[#5F5A55] transition hover:text-ink"
           >
-            Sign in
-          </button>
+            Download Resume
+            <Download size={15} />
+          </a>
           <a
             href="#contact"
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink shadow-sm transition hover:border-[#d4cdc3]"
@@ -115,16 +118,15 @@ const Header = ({ onSignInClick }) => {
                 Let’s talk
                 <ArrowUpRight size={15} />
               </a>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMenuOpen(false);
-                  onSignInClick();
-                }}
-                className="rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium"
+              <a
+                href={PUBLIC_RESUME_DOWNLOAD_URL}
+                download={RESUME_FILENAME}
+                onClick={() => setIsMenuOpen(false)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium"
               >
-                Sign in
-              </button>
+                Download Resume
+                <Download size={15} />
+              </a>
             </li>
           </ul>
         </nav>

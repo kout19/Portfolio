@@ -4,6 +4,11 @@ const configuredApiBaseUrl = (process.env.REACT_APP_BACKEND_URL || "").trim();
 export const API_BASE_URL =
   configuredApiBaseUrl ||
   (process.env.NODE_ENV === "development" ? "http://localhost:5000" : null);
+const normalizedApiBaseUrl = API_BASE_URL
+  ? API_BASE_URL.replace(/\/+$/, "")
+  : "";
+export const PUBLIC_RESUME_DOWNLOAD_URL =
+  `${normalizedApiBaseUrl}/api/public/resume/download`;
 
 export const getStoredToken = () => {
   const sessionToken = window.sessionStorage.getItem("token");

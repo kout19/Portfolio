@@ -67,3 +67,27 @@ production. The example allows the local React development origin; do not use
 `*` for a production deployment. Optional email delivery requires `SMTP_HOST`,
 `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, and `NOTIFICATION_EMAIL`;
 MongoDB dashboard notifications do not depend on SMTP.
+
+## Resume management and dashboard
+
+Resume PDFs are stored in the `resumes.files`/`resumes.chunks` GridFS
+collections in the existing `contacts` database. A single `resumes` document
+stores the active file reference and metadata. This uses the existing
+`MONGO_URI`, so the uploaded PDF is not tied to an API instance's local disk.
+Uploads are limited to 5 MB and checked for a `.pdf` filename, PDF MIME type,
+and a PDF file signature.
+
+The existing administrator Bearer token protects these routes:
+
+- `GET /api/admin/resume` returns active resume metadata or `resume: null`.
+- `POST /api/admin/resume` accepts multipart field `resume` and activates a
+  successfully stored PDF, replacing the prior active resume afterward.
+- `DELETE /api/admin/resume` removes the active metadata and GridFS file.
+- `GET /api/admin/dashboard` returns administrator identity, live contact and
+  unread-notification counts, resume status, latest message date, and five
+  recent contact messages.
+
+`GET /api/public/resume/download` is public and streams the latest active PDF
+as `Kefyalew_Kindie_Resume.pdf`. It returns `404` until a resume has been
+uploaded. No new environment variables are required; configure the existing
+`REACT_APP_BACKEND_URL` in the frontend build to point to this API.

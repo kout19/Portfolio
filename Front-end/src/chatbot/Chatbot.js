@@ -280,7 +280,7 @@ const ChatBot = () => {
               disabled={isTyping}
               maxLength={2000}
               placeholder="Ask me something..."
-              className="flex-1 bg-paper text-ink border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-violet outline-none"
+              className="flex-1 bg-paper text-ink border border-line rounded-lg py-2 text-sm focus:ring-2 focus:ring-violet outline-none"
             />
             <button
               onClick={handleSend}

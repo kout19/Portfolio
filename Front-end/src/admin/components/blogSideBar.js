@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FaBlog, FaBell, FaUser, FaSignInAlt, FaBars, FaTimes } from 'react-icons/fa';
 import { logoutAdmin } from "../../services/api";
 
-const SideBar = ({setSelectedComponenet}) => {
+const SideBar = ({ setSelectedComponenet }) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [isBlogOpen, setIsBlogOpen] = useState(false);
@@ -19,6 +19,10 @@ const SideBar = ({setSelectedComponenet}) => {
   const handleBlog = () => {
     setIsBlogOpen(!isBlogOpen);
   }
+  const selectSection = (section) => {
+    setSelectedComponenet(section);
+    setIsOpen(false);
+  };
   return (
     <>
       <button
@@ -27,7 +31,7 @@ const SideBar = ({setSelectedComponenet}) => {
       >
         {isOpen ? <FaTimes/> : <FaBars/>}
       </button>
-      <div className={`h-screen  w-64 absolute text-sm md:w-64 bg-gray-800 text-white   left-0 transform ${
+      <div className={`z-40 h-screen w-64 absolute text-sm md:w-64 bg-gray-800 text-white left-0 transform ${
         isOpen ? "translate-x-0" : "-translate-x-full" } transition-transform md:relative md:translate-x-0`}>
       {/* <div className="p-4 text-xl font-bold border-b border-gray-700">
          Admin panel 
@@ -36,10 +40,26 @@ const SideBar = ({setSelectedComponenet}) => {
           <ul className="space-y-4">
             <li className="flex items-center gap-2 hover:bg-gray-700 px-3 py-2 rounded">
               <button
-                onClick={() => setSelectedComponenet("fetchBlogs")}
+                onClick={() => selectSection("overview")}
                 className="block px-4 py-2 rounded hover:bg-gray-700"
               >
-                Home
+                Dashboard
+              </button>
+            </li>
+            <li className="flex items-center gap-2 hover:bg-gray-700 px-3 py-2 rounded">
+              <button
+                onClick={() => selectSection("resume")}
+                className="block px-4 py-2 rounded hover:bg-gray-700"
+              >
+                Resume Management
+              </button>
+            </li>
+            <li className="flex items-center gap-2 hover:bg-gray-700 px-3 py-2 rounded">
+              <button
+                onClick={() => selectSection("messages")}
+                className="block px-4 py-2 rounded hover:bg-gray-700"
+              >
+                Messages
               </button>
             </li>
             <li className="flex items-center gap-2 hover:bg-gray-700 px-3 py-2 rounded">
@@ -52,7 +72,13 @@ const SideBar = ({setSelectedComponenet}) => {
             {isBlogOpen && (
                 <ul className="pl-6 space-2 mt-2">
                   <li>
-                  <button onClick={()=> setSelectedComponenet("postBlog")}
+                  <button onClick={() => selectSection("fetchBlogs")}
+                    className="block px-4 py-2 rounded hover:bg-gray-700">
+                      View Blogs
+                    </button>
+                  </li>
+                  <li>
+                  <button onClick={() => selectSection("postBlog")}
                     className="block px-4 py-2 rounded hover:bg-gray-700">
                       Post Blog
                     </button>
@@ -61,7 +87,14 @@ const SideBar = ({setSelectedComponenet}) => {
               )}
             
           <li className="flex items-center gap-2 hover:bg-gray-700 px-3 py-2 rounded">
-            <FaBell/> <span>Notifications</span>
+            <FaBell />
+            <button
+              type="button"
+              onClick={() => selectSection("notifications")}
+              className="px-1 py-2 text-left"
+            >
+              Notifications
+            </button>
           </li>
           <li className="flex items-center gap-2 hover:bg-gray-700 px-3 py-2 rounded">
             <FaUser/> <span>Profile</span>

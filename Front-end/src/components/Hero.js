@@ -70,11 +70,11 @@ const Hero = () => {
               />
             </div>
 
-            <span className="absolute left-0 top-1/2 hidden -translate-x-1/3 -translate-y-1/2 items-center gap-1.5 rounded-full border border-[#E4DDF8] bg-white px-3 py-1.5 text-xs font-medium text-[#4C4670] shadow-sm sm:inline-flex">
+            <span className="absolute left-0 top-1/2  -translate-x-1/3 -translate-y-1/2 items-center gap-1.5 rounded-full border border-[#E4DDF8] bg-white px-3 py-1.5 text-xs font-medium text-[#4C4670] shadow-sm sm:inline-flex">
               <span className="text-violet">⌘</span>
               Full-Stack
             </span>
-            <span className="absolute bottom-16 right-0 hidden translate-x-2 items-center gap-1.5 rounded-full bg-[#2A2433] px-3 py-1.5 text-xs font-medium text-white shadow-sm sm:inline-flex">
+            <span className="absolute bottom-16 right-0  translate-x-2 items-center gap-1.5 rounded-full bg-[#2A2433] px-3 py-1.5 text-xs font-medium text-white shadow-sm sm:inline-flex">
               <span className="text-[#C4B5FD]">✦</span>
               Applied AI
             </span>
