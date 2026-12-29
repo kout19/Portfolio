@@ -5,7 +5,6 @@ const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [selectedNotification, setSelectedNotification] = useState(null);
   useEffect(() => {
     const fetchUnreadCount = async () => {
       try {
@@ -26,11 +25,21 @@ const Notifications = () => {
       console.error('Error fetching notifications:', error.message);
     }
   };
-  const readNotifications = async (id) => {
+  const readNotifications = async (notification) => {
     try {
-      const response = await api.patch(`/notifications/messages/${id}/read`);
-      setSelectedNotification(response.data.data);
-      fetchNotifications();
+      const response = await api.patch(
+        `/notifications/messages/${notification._id}/read`
+      );
+      setNotifications((currentNotifications) =>
+        currentNotifications.map((currentNotification) =>
+          currentNotification._id === notification._id
+            ? response.data.data
+            : currentNotification
+        )
+      );
+      if (notification.status === "unread") {
+        setUnreadCount((count) => Math.max(0, count - 1));
+      }
     } catch (error) {
       console.error('Error updating notification status:', error.message);
     }
@@ -51,6 +60,14 @@ const Notifications = () => {
                 <p>{notification.type}</p>
                 <p>{notification.status}</p>
                 <span>{new Date(notification.createdAt).toLocaleString()}</span>
+                {notification.status === "unread" && (
+                  <button
+                    type="button"
+                    onClick={() => readNotifications(notification)}
+                  >
+                    Mark as read
+                  </button>
+                )}
               </div>
                 ))
           ) : (
